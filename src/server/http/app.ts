@@ -91,9 +91,13 @@ export async function buildApp(ctx: Ctx, o: { logger?: boolean | object; webRoot
 
   const webRoot = o.webRoot ?? join(process.cwd(), 'dist', 'web');
   if (existsSync(webRoot)) {
-    await app.register(fstatic, { root: webRoot, wildcard: false, maxAge: '1h' });
+    // Hashed build assets never change, so they can be cached for a year; index.html is never cached.
+    await app.register(fstatic, {
+      root: webRoot, wildcard: false,
+      setHeaders: (res, path) => res.header('Cache-Control', path.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache'),
+    });
     app.setNotFoundHandler((req, reply) => {
-      if (req.url.startsWith('/api/') || req.url.startsWith('/webhooks/')) return reply.code(404).send({ error: 'Not found' });
+      if (/^\/(api|webhooks|assets)\//.test(req.url) || /\.[a-z0-9]+(\?|$)/i.test(req.url)) return reply.code(404).send({ error: 'Not found' });
       return reply.header('Cache-Control', 'no-cache').sendFile('index.html');
     });
   }

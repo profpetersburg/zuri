@@ -1,4 +1,8 @@
 // Configuration. Live mode refuses to start unless every secret is present (SR-1).
+import { existsSync } from 'node:fs';
+
+// Local development reads .env if present; in production the platform sets real environment variables.
+if (!process.env.VITEST && existsSync('.env')) process.loadEnvFile('.env');
 const env = process.env;
 
 export type Mode = 'sandbox' | 'live';
