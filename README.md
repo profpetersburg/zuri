@@ -87,7 +87,7 @@ test/                  unit and end-to-end tests
 
 ## Deploy
 
-`render.yaml` sets up a web service (which also runs the job worker) and a managed Postgres database; migrations run before each deploy. A `Dockerfile` is included for other hosts. Run one or more instances: the job queue and scheduler are safe to run in parallel.
+`render.yaml` sets up a web service (which also runs the job worker) and a Postgres database, both on Render's free plans for now (see the comments in the file before real use). Migrations run on each start. A `Dockerfile` is included for other hosts. Run one or more instances: the job queue and scheduler are safe to run in parallel.
 
 Health checks: `/healthz` (process up) and `/readyz` (database reachable).
 
