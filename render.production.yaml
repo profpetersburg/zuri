@@ -1,0 +1,61 @@
+# PRODUCTION. A separate Render Blueprint from staging (render.yaml).
+# Deploys from the protected "production" branch once CI passes; changes reach it only by a
+# reviewed pull request from main. Paid plans: the service must not sleep (background jobs
+# move money) and the database needs backups. Render needs a payment card on the account
+# before it can create these.
+#
+# Create it once with: Render Dashboard > Blueprints > New Blueprint Instance, this repo,
+# branch "production", Blueprint file "render.production.yaml".
+# It starts in sandbox mode. Switch MODE to live only after docs/LAUNCH-CHECKLIST.md is done:
+# the server refuses to start in live mode until every variable below is set.
+services:
+  - type: web
+    name: zuri-prod
+    runtime: node
+    plan: starter
+    region: oregon
+    branch: production
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci && npm run build
+    preDeployCommand: npm run migrate
+    startCommand: npm start
+    healthCheckPath: /readyz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MODE
+        value: sandbox            # switch to live only after docs/LAUNCH-CHECKLIST.md
+      - key: BASE_URL
+        sync: false               # the public https address, e.g. https://app.example.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: zuri-prod-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SANDBOX_WEBHOOK_SECRET
+        generateValue: true
+      # Live mode. Set each in the dashboard (Environment) when its provider is ready.
+      - { key: OIDC_ISSUER, sync: false }
+      - { key: OIDC_AUDIENCE, sync: false }
+      - { key: OIDC_CLIENT_ID, sync: false }
+      - { key: OXR_APP_ID, sync: false }
+      - { key: SUMSUB_APP_TOKEN, sync: false }
+      - { key: SUMSUB_SECRET_KEY, sync: false }
+      - { key: SUMSUB_WEBHOOK_SECRET, sync: false }
+      - { key: STRIPE_SECRET_KEY, sync: false }
+      - { key: STRIPE_WEBHOOK_SECRET, sync: false }
+      - { key: FLW_SECRET_KEY, sync: false }
+      - { key: FLW_WEBHOOK_HASH, sync: false }
+      - { key: COMPLYADVANTAGE_API_KEY, sync: false }
+      - { key: POSTMARK_TOKEN, sync: false }
+      - { key: EMAIL_FROM, sync: false }
+      - { key: TWILIO_ACCOUNT_SID, sync: false }
+      - { key: TWILIO_AUTH_TOKEN, sync: false }
+      - { key: TWILIO_FROM, sync: false }
+
+databases:
+  - name: zuri-prod-db
+    plan: basic-256mb
+    region: oregon
+    postgresMajorVersion: "16"

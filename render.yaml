@@ -1,8 +1,8 @@
-# Render blueprint: one web service (also runs the job worker) and a Postgres database.
-# Both are on Render's free plans for now. Free web services sleep when idle, which pauses
-# background jobs, and free databases are deleted after 30 days. Before real use, change
-# the service plan to starter, the database plan to basic-256mb, and move
-# "npm run migrate" into a preDeployCommand.
+# STAGING. Deploys from main once CI passes. Always runs in sandbox mode: no real money.
+# Production is defined separately in render.production.yaml (see docs/DEPLOYMENT.md).
+# Both pieces are on Render's free plans: the service sleeps when idle, which pauses
+# background jobs, and the free database is deleted 30 days after it was created unless upgraded.
+# The service keeps the name "zuri" because the Blueprint matches existing services by name.
 services:
   - type: web
     name: zuri
@@ -10,6 +10,7 @@ services:
     plan: free
     region: oregon
     branch: main
+    autoDeployTrigger: checksPass  # wait for the GitHub CI checks before deploying
     buildCommand: npm ci && npm run build
     startCommand: npm run migrate && npm start
     healthCheckPath: /readyz
@@ -17,7 +18,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: MODE
-        value: sandbox            # change to live only after docs/LAUNCH-CHECKLIST.md
+        value: sandbox            # staging never goes live
       - key: BASE_URL
         value: https://zuri-32ei.onrender.com
       - key: DATABASE_URL
@@ -28,7 +29,6 @@ services:
         generateValue: true
       - key: SANDBOX_WEBHOOK_SECRET
         generateValue: true
-      # Live mode needs every variable listed in .env.example; set them in the dashboard.
 
 databases:
   - name: zuri-db
