@@ -17,7 +17,12 @@
 3. To release, open a pull request from `main` into `production`. It needs CI to pass and one approval.
 4. Merge it. Production deploys automatically once CI passes. Migrations run before the new version takes traffic; if they fail, the old version keeps running.
 
-`production` is protected: no direct pushes, no force pushes, no deletion. `main` blocks force pushes and deletion.
+Branch rules (set in GitHub > Settings > Branches; they are not stored in the repository):
+
+- `production`: require a pull request with 1 approval, require the `test` status check, include administrators, block force pushes and deletion.
+- `main`: block force pushes and deletion.
+
+Render must be able to see pushes: the Render GitHub app has to be installed on this repository (Render > Account Settings > Git deployment credentials), or nothing deploys automatically.
 
 ## Rolling back
 
